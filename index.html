@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurnBuffer | Mishal Patel</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1000px;background:#f6f5ef;color:#142e31;font:17px/1.55 system-ui}header,footer,label,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer{padding:14px 0;border-bottom:1px solid #bdcac7}small,footer{font: bold 12px monospace;letter-spacing:1px}h1{font-size:clamp(38px,6vw,70px);line-height:1.04;letter-spacing:-.055em;margin:40px 0 16px}p{max-width:740px}main{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin:32px 0}article,aside{padding:26px;border-radius:22px;background:white}article{background:#103338;color:white}article small,strong{color:#c5fb88}h2{line-height:1.2}input{width:100%;accent-color:#08776b;margin:14px 0 28px}button{background:#103338;color:white;border:none;border-radius:24px;padding:12px 20px;cursor:pointer;font-weight:bold}output,a{color:#00695b;font-weight:bold}.bar{height:14px;border-radius:8px;background:#35565b;overflow:hidden;margin:12px 0}.bar div{height:100%;background:#c5fb88}.route{margin:24px 0}hr{border:0;border-top:1px solid #557274}section{padding:10px 0 24px}summary{cursor:pointer;font-weight:bold}footer{border-top:1px solid #bdcac7}@media(max-width:700px){main{grid-template-columns:1fr}body{padding:16px}article,aside{padding:20px}}
+</style>
+<header><b>↗ TurnBuffer</b><small>INDIA / MAPS STUDY &nbsp; 01</small></header>
+<h1>Can you afford to<br>miss one turn?</h1>
+<p>You have an interview across town. The flyover saves two minutes if you get the exit right. Which route gives you a better chance of arriving on time?</p>
+<main><article><small>SIMULATION &nbsp; / &nbsp; ON-TIME CHANCE</small>
+<div id="results" aria-live="polite"></div>
+<hr><p id="take"></p><small>FICTIONAL TRIPS · NO LIVE LOCATION DATA</small></article>
+<aside><form id="controls">
+<label for="limit">Time available <output id="lv"></output></label><input type="range" id="limit" min="15" max="45" value="25">
+<label for="risk">Miss chance per route <output id="rv"></output></label><input type="range" id="risk" min="0" max="100" value="10">
+<label for="cost">Flyover detour <output id="cv"></output></label><input type="range" id="cost" min="1" max="25" value="12">
+<button type="button" id="reset">Reset example ↺</button></form>
+<p>Try 24, 25 and 32 minutes. Watch when the advantage disappears.</p></aside></main>
+<section><h2>The idea behind TurnBuffer</h2>
+<p>A turn becomes important when the detour eats up your spare time. Before departure, show a simple message beside each route. For example, “One missed exit could put you 7 minutes late.” Hide the message when the choice makes no difference.</p>
+<details open><summary>How the calculation works</summary><p>Each route has one decision. A miss adds the indicated delay. Average time = normal time + miss probability × delay. A trip counts as on time if it takes exactly the available time or less. The same hypothetical miss probability applies to both routes. Traffic, repeated misses and parking are excluded.</p></details>
+<h2>What the evidence supports</h2>
+<p>Google describes <a href="https://blog.google/intl/en-in/products/explore-communicate/google-maps-in-india-enhancing-every-way-you-travel-with-india-first-features/">voice guidance for Indian flyovers</a>. Earlier <a href="https://duckham.org/wp-content/uploads/2020/05/Simplest-paths-automated-route-selection-for-navigation.pdf">route research</a> considered how easy directions are to follow. TurnBuffer asks a narrower question. If two turns are equally easy to miss, does only one break your deadline?</p>
+<p>This independent concept makes no claims about Google's internal algorithm or measured driver behavior.</p>
+<h2>First test in Ahmedabad</h2><p>Invite job seekers through college placement offices. Randomly show either ordinary route cards or cards with detour times in a mock interview trip. Compare the share choosing the higher on-time chance. Track decision time and repeat with a generous deadline to detect needless switching.</p></section>
+<footer>MISHAL PATEL <span>#ProveItWithIRYS</span></footer>
+<script>
+function trip(base,delay,risk,limit){
+ return {mean:base+delay*risk/100, on:limit<base?0:limit>=base+delay?100:100-risk}
+}
+const get=id=>document.getElementById(id)
+function render(){
+ const l=+get('limit').value,r=+get('risk').value,c=+get('cost').value
+ get('lv').textContent=l+' min'
+ get('rv').textContent=r+'%'
+ get('cv').textContent='+'+c+' min'
+ const routes=[['A · Flyover',20,c],['B · Local road',22,3]]
+ const [a,b]=routes.map(([,base,d])=>trip(base,d,r,l))
+ get('results').innerHTML=routes.map(([name,base,d],i)=>{
+ const x=i?b:a
+ return '<div class="route"><div class="row"><b>'+name+'</b><strong>'+x.on+'%</strong></div><div class="bar"><div style="width:'+x.on+'%"></div></div>'+base+' min normally · '+(base+d)+' min if missed<br>Average '+x.mean.toFixed(2)+' min</div>'
+ }).join('')
+ get('take').textContent=(a.mean===b.mean?'Equal average times.':(a.mean<b.mean?'A':'B')+' is faster on average.')+' '+(a.on===b.on?'Both have the same chance of arriving on time.':(a.on>b.on?'A':'B')+' has a '+Math.abs(a.on-b.on)+' percentage point advantage for this deadline.')
+}
+get('controls').oninput=render
+get('reset').onclick=()=>{get('controls').reset();render()}
+render()
+</script></html>

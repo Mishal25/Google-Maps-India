@@ -1,0 +1,16 @@
+Would you take a 22-minute route over a 20-minute one to reach a job interview?
+
+I built TurnBuffer to explore that choice for Google Maps India. Google already offers flyover guidance. I wanted to see what happens when someone misses the exit anyway.
+
+Imagine you have 25 minutes. A missed exit turns the 20-minute trip into 32 minutes. On the local road, a wrong turn takes the trip from 22 to 25 minutes.
+
+With a hypothetical 10% miss chance on each route, the flyover is 1.1 minutes faster on average. Yet the local road gets you there on time in 100% of these simulated trips versus 90%. Give yourself 32 minutes and that advantage disappears.
+
+My proposal is to show the cost of a missed turn before departure when it changes which route can meet your deadline. I would test it with Ahmedabad college placement teams using mock interview trips.
+
+These are illustrative numbers. ChatGPT helped compare Google's announcements with earlier research on simpler routes. Codex helped build and test the model. The most useful check was changing the deadline by just one minute.
+
+What is the one junction in your city where a missed turn costs you the most time?
+
+Mishal Patel
+#ProveItWithIRYS #ProductManagement #GoogleMaps #Ahmedabad
